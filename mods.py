@@ -41,10 +41,14 @@ def latest_mods(config):
             with github_open(f'https://api.github.com/repos/{mod["repo"]}/releases/latest', api=True) as response:
                 release = json.load(response)
             tag = release["tag_name"]
-            name = mod["asset"].format(version=tag.removeprefix("v"))
-            asset = next((item for item in release["assets"] if item["name"] == name), None)
+            version = tag.removeprefix("v")
+            patterns = [mod["asset"], *mod.get("fallback_assets", [])]
+            names = [pattern.format(version=version) for pattern in patterns]
+            assets = {item["name"]: item for item in release["assets"]}
+            asset = next((assets[name] for name in names if name in assets), None)
             if asset is None:
-                raise ValueError(f"{tag} 缺少预期的安装包 {name}")
+                raise ValueError(f'{tag} 缺少预期的安装包 {", ".join(names)}')
+            name = asset["name"]
             digest = asset.get("digest")
             if digest and not re.fullmatch(r"sha256:[a-f0-9]{64}", digest):
                 raise ValueError(f"{name} 的 GitHub 校验值无效")

@@ -11,6 +11,7 @@
       "name": "BaseLib",
       "repo": "Alchyr/BaseLib-StS2",
       "asset": "BaseLib.v{version}.zip",
+      "fallback_assets": ["BaseLibCompatibilityHelper.v{version}.zip"],
       "folder": "BaseLib"
     },
     {
